@@ -1,0 +1,40 @@
+name: Feature or update
+description: A new capability, or a change to existing behaviour
+labels: []
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options: [New feature, Update to existing behaviour]
+    validations: { required: true }
+  - type: input
+    id: who
+    attributes:
+      label: Who is this for?
+      placeholder: e.g. a viewer following the video, a developer cloning the demo
+    validations: { required: true }
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem / goal
+      description: What can't they do today, or what should change? Why does it matter?
+    validations: { required: true }
+  - type: textarea
+    id: current
+    attributes:
+      label: Current behaviour (updates only)
+  - type: textarea
+    id: desired
+    attributes:
+      label: Desired behaviour
+    validations: { required: true }
+  - type: textarea
+    id: done
+    attributes:
+      label: How will we know it's done?
+      description: Concrete outcomes or examples. Rough is fine; the factory turns them into acceptance criteria.
+  - type: textarea
+    id: out
+    attributes:
+      label: Out of scope

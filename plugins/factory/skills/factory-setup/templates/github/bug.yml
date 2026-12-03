@@ -1,0 +1,28 @@
+name: Bug
+description: Something behaves wrongly and needs investigating
+labels: ["type:bug"]
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. …\n2. …"
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes: { label: Expected }
+    validations: { required: true }
+  - type: textarea
+    id: actual
+    attributes: { label: Actual }
+    validations: { required: true }
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      placeholder: demo/package name, Node version, OS, browser
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who is affected, how badly, is there a workaround?

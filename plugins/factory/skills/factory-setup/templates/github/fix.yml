@@ -1,0 +1,15 @@
+name: Fix / chore
+description: A known problem with a known remedy (tech debt, cleanup, config)
+labels: ["type:fix"]
+body:
+  - type: textarea
+    id: wrong
+    attributes: { label: What is wrong? }
+    validations: { required: true }
+  - type: textarea
+    id: desired
+    attributes: { label: Desired state }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Why now? }

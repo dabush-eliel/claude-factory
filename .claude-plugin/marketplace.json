@@ -1,0 +1,12 @@
+{
+  "name": "claude-factory",
+  "owner": { "name": "Eliel" },
+  "metadata": { "description": "A software factory for Claude Code: agents, skills and hooks that take work from GitHub issue to deployed code with quality gates." },
+  "plugins": [
+    {
+      "name": "factory",
+      "source": "./plugins/factory",
+      "description": "Staged delivery pipeline: story, spec, UX review, tech design, review, build, verification, deploy."
+    }
+  ]
+}

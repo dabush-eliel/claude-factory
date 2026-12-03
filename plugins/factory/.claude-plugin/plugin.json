@@ -1,0 +1,8 @@
+{
+  "name": "factory",
+  "version": "0.1.0",
+  "description": "Staged delivery pipeline for Claude Code: GitHub issue → story → spec → design → build → review → deploy, with a gate at every stage.",
+  "author": { "name": "Eliel" },
+  "license": "MIT",
+  "keywords": ["workflow", "sdlc", "agents", "quality"]
+}
