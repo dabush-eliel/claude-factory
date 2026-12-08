@@ -15,19 +15,23 @@ Turn `story.md` into `solution.md`: one solution that the product manager, desig
 
 ### 1. Load
 - Find `work/<N>-*/`. If it doesn't exist, stop: Stage 1 hasn't run (`/factory:story <N>`).
-- Read `item.md`. If the story gate hasn't passed, stop and say so. If **Current stage** is past `solution`, ask whether to redo Stage 2.
-- Read `.claude/factory/profile.md`. If it's missing, stop and tell the user to run `/factory:factory-setup`. Never guess the product stage or whether there are production users.
+- The story gate has passed when `story.md`'s Gate section says `Verdict: passed` and `item.md`'s **Current stage** is `solution` or later. If not, stop and say so. If **Current stage** is past `solution`, ask whether to redo Stage 2.
+- Read `.claude/factory/profile.md`. If it's missing, or **Stage** is still a placeholder (anything other than `prototype`, `beta` or `live`), stop and tell the user to run `/factory:factory-setup`. Never guess the product stage or whether there are production users.
 
 ### 2. Resume after an escalation
-Only when the issue has the `factory:needs-you` label:
 ```bash
 gh issue view <N> --json labels,comments
 ```
+The item is resuming when **any** of these holds: the issue has the `factory:needs-you` label, `solution.md`'s Gate says `Verdict: waiting`, or the last Decisions log row in `item.md` is `escalated`. A missing label alone never means "start over". Otherwise go to step 3.
 - Find the latest comment containing `<!-- factory:needs-you stage=solution -->`, and the user's comments after it.
 - No reply yet: tell the user the issue is still waiting on them, link the comment, and stop. Never post a second escalation.
 - For each answer: add a row to `item.md`'s **Decisions log** (date, `solution`, the decision, the user, their reason). If the answer says **always**, append it to the profile's **Standing rules** as `- <rule> — <date>, from #<N>`.
-- Remove the label: `gh issue edit <N> --remove-label factory:needs-you`.
-- If the answers change the solution, go to step 4 with them as extra input to the proposers. Otherwise go to step 8 and pass.
+- Update `solution.md` with the answers: apply the side the user chose, and mark each concern they settled in section 8 as `overridden by <user>, <date>`.
+- Leave the `factory:needs-you` label on; it's removed only at the gate (step 8), after the new state is written.
+- Then continue:
+  - The answers change the solution → go to step 4 with them as extra input to the proposers.
+  - The escalation was an agent disagreement (the risk check never ran) → go to step 7.
+  - The escalation came from the risk check, and the answers settle every item → go to step 8 and pass.
 
 ### 3. Read the track
 From `item.md`: **Track** (simple or full) and whether the designer joins Stage 2 (Stage 1's UI flag).
@@ -47,11 +51,12 @@ Run `factory:architect` with the proposal, the UX (if any), the story, triage an
 
 ### 7. Write and check
 - Write `work/<N>-<slug>/solution.md` from [templates/solution.md](templates/solution.md), merging the proposal, UX and assessment. Notes (non-blocking concerns) go in section 8.
-- Run `factory:risk-checker` with the path to `solution.md`, stage `solution` and issue `<N>`. Keep its report in the work folder as `risk-solution.md`.
+- Run `factory:risk-checker` with the path to `solution.md`, stage `solution`, issue `<N>`, and the path to `item.md` (its Decisions log holds the user's earlier answers). Keep its report in the work folder as `risk-solution.md`.
 
 ### 8. Gate
-**Pass** (risk check is `pass`, or the user's answers settled every item):
+**Pass** (risk check is `pass`, or the user's answers settled every item it raised):
 - Fill in the Gate section: `Verdict: passed`, `Passed by: agents` (or the user, if they answered).
+- If the issue has the `factory:needs-you` label, remove it now: `gh issue edit <N> --remove-label factory:needs-you`.
 - In `item.md`: **Current stage** becomes `design` (full track) or `task-plan` (simple track). Mark Stage 2 `done` in the Stages table and add a Decisions log row.
 - Sync the issue:
   ```bash

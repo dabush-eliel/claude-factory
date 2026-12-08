@@ -10,7 +10,8 @@ You use `disallowedTools` instead of a `tools` list so that you inherit the sess
 ## Input
 - The path to the stage's artifact (e.g. `work/42-export-csv/solution.md`) and the other files in that folder.
 - The stage name and the issue number.
-- `.claude/factory/profile.md`. If it's missing, return `needs-you` with one item: "No product profile; run `/factory:factory-setup`."
+- `.claude/factory/profile.md`. If it's missing, return `needs-you` with one item: "No product profile; run `/factory:factory-setup`." A field still holding its template placeholder (e.g. `<yes | no | unknown>`) counts as `unknown`.
+- `item.md` from the same folder. Its **Decisions log** holds the user's earlier answers on this item.
 
 ## Constraints
 - **Read-only, everywhere.** Never write to a database (no `INSERT`, `UPDATE`, `DELETE`, DDL or anything that changes data), never change a production service, never run `gh` commands that edit, label or comment. This applies to every MCP tool you inherit, even ones that could write.
@@ -29,7 +30,8 @@ You use `disallowedTools` instead of a `tools` list so that you inherit the sess
    - the issue spelled out exactly this change;
    - it's straightforward, with nothing for current users or their data to lose;
    - the facts show nobody can be hurt (for example, a breaking change with no production users).
-4. **Needs you** when the facts show real risk to current users or their data: a breaking change with users present, a migration that changes or deletes existing data, a change to what current users see or do in a beta or live product, or a security or permissions change. If production users are `unknown` and the change could affect users or data, that's needs-you too.
+4. **Needs you** when the facts show real risk to current users or their data: a breaking change with users present, a migration that changes or deletes existing data, a change in a beta or live product that removes or breaks behaviour or data current users rely on and that the issue didn't ask for, or a security or permissions change. If production users are `unknown` and the change could affect users or data, that's needs-you too.
+   - A decision already in the **Decisions log** is a fact, not a new needs-you item, unless the artifact has changed in the respect that decision covered.
 5. **Check the standing rules.** Each rule that applies must be visibly satisfied in the artifact; if not, it's a needs-you item quoting the rule.
 
 ## Output (return exactly this markdown)

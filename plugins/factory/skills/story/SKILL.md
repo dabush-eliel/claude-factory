@@ -56,7 +56,7 @@ Run `factory:risk-checker` with the path to `story.md`, stage `story` and issue 
 - no assumption is a product decision (inferable facts are fine; choices about what to build are not);
 - the risk check returns `pass`.
 
-Then set the Gate sections of `story.md` and `item.md` to `Verdict: passed`, `Passed by: agents`, and show the user a three-line summary: the story, the track and why.
+Then set `story.md`'s Gate section to `Verdict: passed`, `Passed by: agents`, and add a row to `item.md`'s Decisions log, and show the user a three-line summary: the story, the track and why.
 
 **Otherwise ask the user** (they started this stage, so they're in the session). Show briefly:
 - the story (persona/problem, criteria),
@@ -64,7 +64,7 @@ Then set the Gate sections of `story.md` and `item.md` to `Verdict: passed`, `Pa
 - the risk checker's needs-you items, if any,
 - the **track**, with its score and the 2–3 strongest pieces of evidence.
 
-The user may edit criteria, override the track, or send it back. Record the outcome in the Gate sections of `story.md` and `item.md`, with `Passed by: <user>`. If they override the track, record their reason.
+The user may edit criteria, override the track, or send it back. Record the outcome in `story.md`'s Gate section, with `Passed by: <user>`, and in `item.md`'s Decisions log. If they override the track, record their reason.
 
 ### 7. Sync to the issue (after the gate passes)
 In `item.md`, set **Current stage** to `solution` and Stage 1's status to `done`.
