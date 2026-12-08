@@ -1,36 +1,87 @@
-# The pipeline
+# The pipeline (v0.2 design)
 
-Every work item starts as a **GitHub issue** in a consuming repo. Each stage is a **skill** (the procedure) plus **agents** (the roles), produces an **artifact** in `work/<issue>-<slug>/`, and ends with a **gate**.
-
-## Tracks
-Stage 1 triage picks the track from evidence in the code (see `stages/01-story.md`).
-
-**Simple:** `story → spec (light) → build → review`
-
-**Full:**
-```
-story → spec → UI/UX review* → tech design → tech review & approval → build → review & verification → deploy
-               (*if UI involved)              (human approval gate)   (incl. integration + tests)   (CI/CD)
-```
+Every work item is a **GitHub issue** in a consuming repo. Each stage is a **skill** (the procedure, run in the user's Claude session) that calls **agents** (the roles), writes an **artifact** to `work/<issue>-<slug>/`, and ends with a **gate**.
 
 ## Stages
-| # | Stage | Artifact | Skill | Agents | Status |
+| # | Stage | What it settles | Artifact | Skill | Agents |
 |---|---|---|---|---|---|
-| 1 | Story & triage | `story.md`, `triage.md` | `story` | `triage-analyst` | ✅ v0.1, awaiting a dry run |
-| 2 | Spec | `spec.md` | — | — | 🔜 next |
-| 3 | UI/UX review | `ux-review.md` | — | — | ⏳ |
-| 4 | Tech design | `design.md` | — | — | ⏳ |
-| 5 | Tech review & approval | `design-review.md` | — | — | ⏳ |
-| 6 | Build (incl. integration + tests) | code + `build-log.md` | — | — | ⏳ |
-| 7 | Review & verification | `review.md` | — | — | ⏳ |
-| 8 | Deploy (CI/CD) | pipeline run + `release.md` | — | — | ⏳ |
+| 0 | Intake (signals) | New issues from production: errors, usage, feedback | GitHub issue with evidence | `intake` | `signal-analyst` |
+| 1 | Story & triage | The user's pain, goal, acceptance criteria; the track | `story.md`, `triage.md` | `story` | `triage-analyst` |
+| 2 | Solution | One agreed solution: UX/UI, approach, trade-offs, rough end-to-end estimate | `solution.md` | `solution` | `product-manager`, `designer`*, `architect` |
+| 3 | Tech design | Implementation detail: code, APIs, migrations, tests, compatibility, security, monitoring, rollout/rollback, infra, seed data | `design.md` | `tech-design` | `engineer` (domain-specific variants later) |
+| 4 | Design review | Design matches the requirements and the real system; better-fitting patterns | `design-review.md` | `design-review` | `design-reviewer` ×2 |
+| 5 | Task plan | Tasks and sub-tasks by file and conflict; which run in parallel | `tasks.md` | `task-plan` | `engineer` (the design's owner) |
+| 6 | Build | Code with tests, TDD first | code + `build-log.md` | `build` | `implementer` (smaller model) |
+| 7 | PR review | A detailed PR, reviewed | PR + `review.md` | `pr-review` | `code-reviewer` ×1, ×2 for large changes |
+| 8 | Deploy | Release through CI/CD | `release.md` | `deploy` | — (to design) |
 
-Supporting: `factory-setup` installs rules, issue templates, labels and `work/` into a consuming repo.
+\* `designer` joins only when the story adds or changes screens, flows or user-facing copy (Stage 1's UI flag).
+
+## Tracks
+- **Simple:** story → solution (light: PM + architect in one pass, one option, one-line estimate) → task plan → build → PR review.
+- **Full:** every stage from 1 to 8.
+
+Triage picks the track as in v0.1. Its hard triggers still force the full track.
+
+## How a stage runs
+- The stage skill runs the agents and passes drafts between them. Claude Code agents can't call other agents or talk to each other, so any back-and-forth ("PM proposes, architect pushes back") is a loop inside the skill.
+- Loops have a cap (3 rounds). If the agents still disagree, it escalates to the user with each side's position.
+- Reviewer and analyst agents are read-only. Only `implementer` writes code.
+
+## Gates: agents approve, the user is the exception
+Each gate is passed by the stage's agents. Before passing, the skill runs a **risk check** based on facts, not on a fixed list:
+1. Read the product profile (below).
+2. Look at the real state, read-only: are there production users, what data the change touches (row counts, shapes), which migrations or data fixes it needs, and what current users would notice.
+3. Decide: **pass**, or **needs you**.
+
+**Pass**: the change is small, or spelled out in the issue, or straightforward, or the facts show nobody can be hurt (for example, a breaking change with no production users).
+
+**Needs you**: the facts show real risk to current users or their data. The skill posts **one comment on the issue** listing each item, why it needs the user, the evidence (files, snippets, screenshots, query results) and the exact question. The work waits for the user's reply.
+
+The user's answer is recorded in `item.md`'s decisions log. If it's a standing instruction ("always check X first"), it's also added to the profile, so the same thing isn't asked again.
+
+Stage 1 changes with this: the story passes without the user unless it rests on an assumption that is a product decision. *(My call.)*
+
+## Product profile
+`.claude/factory/profile.md` in the consuming repo, created by `/factory:factory-setup` and kept current. Every agent reads it. *(Location: my call.)*
+- **Product stage**: prototype, beta or live, and what that means for risk here.
+- **Environments**: which exist, and how to tell whether there are production users.
+- **Data access, read-only**: how agents may query the database, analytics (PostHog), errors (Sentry) and logs. Agents never write to production.
+- **Constraints**: budget, deadlines, capacity, current priorities. The architect uses these in Stage 2.
+- **Standing rules**: instructions the user has given at past escalations.
+
+## Production data in every stage
+The profile's data sources are open to the roles that plan, not only to intake:
+- **PM**: usage and behaviour (how many users use the flow, where they drop off), to judge impact and priority.
+- **Architect and engineer**: data volumes, traffic and error rates, to plan migrations, rollout and monitoring.
+- **Risk check**: users affected, from the same sources.
+
+## Stage 0: intake (to design after Stage 2)
+Agents watch PostHog, Sentry and logs, and file GitHub issues for new errors, regressions, usage drops and feedback. Each issue records the **current state** when it was filed: counts, affected users, trends, links to traces and replays. They feed the same queue as human-written issues, labelled `source:signals`. PostHog's own Signals scouts already scan a project and report findings, so intake may reuse them rather than build its own watchers.
+
+The PM's product dashboards (usage, behaviour, funnels) are also intake: findings there become issues.
 
 ## State
 - `work/<issue>-<slug>/item.md` is the source of truth: type, track, current stage, decisions log.
-- The GitHub issue mirrors it with `type:*`, `track:*` and `stage:*` labels plus a summary comment per stage.
+- The GitHub issue mirrors it with `type:*`, `track:*`, `stage:*` labels, a summary comment per stage, and the needs-you comments.
 
-## Backlog (later)
-- Sync Linear / Notion / Jira → GitHub issues.
-- An orchestrator (`/factory:run <issue>`) that moves an item through the stages and stops at each gate.
+## Approaches considered
+| Question | Options | Picked | Why |
+|---|---|---|---|
+| Who orchestrates the roles | (a) stage skills calling agents; (b) one orchestrator agent; (c) hooks | (a) | Agents can't call agents, so (b) can't work. Hooks can't make judgments. |
+| When the user steps in | (a) a fixed list of risky things; (b) a fact-based risk check | (b), user's choice | The same change is risky in a live product and harmless in a demo. |
+| Where escalations go | (a) a GitHub issue comment; (b) a review web page; (c) Slack/push | (a) now | Work already lives there, and the user can read it anywhere. (b) and (c) later. |
+| Where the factory runs | (a) the user's Claude session; (b) the cloud (GitHub Actions) | (a) now | Escalations are rare, so waiting for the laptop is fine. (b) is in the backlog. |
+
+## Changes from v0.1
+- The UI/UX review stage is removed; the designer helps write the solution instead.
+- New: Stage 0 intake, Stage 5 task plan, the product profile, and the fact-based risk check.
+- The human tech-approval gate is replaced by agent review plus escalation.
+- Stage 2 is renamed from "spec" to "solution". Stage 3 tech design is now the detailed spec.
+
+## Backlog
+- A cloud runner, so work continues while the laptop is closed.
+- A review page across repos; Slack and phone notifications.
+- Domain-specific design skills: frontend, data, API, mobile, ML.
+- Linear, Notion and Jira synced into GitHub issues.
+- `/factory:run <issue>`, which moves an item through the stages and stops only at escalations.
