@@ -28,11 +28,12 @@ Why this matters now; links; relevant current behaviour.
 - …
 
 ## Open questions
-- … <!-- must be empty to pass the gate, or explicitly deferred to spec -->
+- … <!-- must be empty to pass the gate, or explicitly deferred to Stage 2 (solution) -->
 
 ## Gate
 - [ ] Required fields complete
 - [ ] Criteria testable, edge + failure cases covered
-- [ ] Assumptions confirmed
-- **Verdict:** pending | approved | changes needed
-- **Approved by:** <user> on <date>
+- [ ] No assumption is an unconfirmed product decision
+- **Risk check:** pass | needs-you
+- **Verdict:** pending | passed | changes needed
+- **Passed by:** agents | <user> on <date>

@@ -46,19 +46,30 @@ Acceptance criteria rules:
 - No implementation details. The story says *what*, never *how*.
 
 ### 5. Triage
-Run the `factory:triage-analyst` agent with the path to `story.md`. Write its report to `work/<N>-<slug>/triage.md` and copy the track and the `UI/UX stage` flag into `item.md`.
+Run the `factory:triage-analyst` agent with the path to `story.md`. Write its report to `work/<N>-<slug>/triage.md` and copy the track and the `Designer in Stage 2` flag into `item.md`.
 
 ### 6. Gate
-Show the user, briefly:
+Run `factory:risk-checker` with the path to `story.md`, stage `story` and issue `<N>`. Keep its report as `work/<N>-<slug>/risk-story.md`.
+
+**The gate passes without the user** when all of these hold:
+- **Open questions** is empty (or each one is explicitly deferred to Stage 2);
+- no assumption is a product decision (inferable facts are fine; choices about what to build are not);
+- the risk check returns `pass`.
+
+Then set the Gate sections of `story.md` and `item.md` to `Verdict: passed`, `Passed by: agents`, and show the user a three-line summary: the story, the track and why.
+
+**Otherwise ask the user** (they started this stage, so they're in the session). Show briefly:
 - the story (persona/problem, criteria),
-- the **assumptions** to confirm,
+- the product-decision **assumptions** and open questions to settle,
+- the risk checker's needs-you items, if any,
 - the **track**, with its score and the 2–3 strongest pieces of evidence.
 
-Ask for approval. The user may edit criteria, override the track, or send it back. Record the outcome in the Gate sections of `story.md` and `item.md`. If they override the track, record their reason.
+The user may edit criteria, override the track, or send it back. Record the outcome in the Gate sections of `story.md` and `item.md`, with `Passed by: <user>`. If they override the track, record their reason.
 
-### 7. Sync to the issue (after approval only)
+### 7. Sync to the issue (after the gate passes)
+In `item.md`, set **Current stage** to `solution` and Stage 1's status to `done`.
 ```bash
-gh issue edit <N> --add-label "type:<type>,track:<track>,stage:spec"
+gh issue edit <N> --add-label "type:<type>,track:<track>,stage:solution"
 gh issue comment <N> --body-file <summary>
 ```
 Write the summary to a temp file first: story one-liner, acceptance criteria, track and why, and the path to `work/`. Create any missing labels with `gh label create` (or tell the user to run `/factory:factory-setup`).
@@ -73,5 +84,5 @@ Write the summary to a temp file first: story one-liner, acceptance criteria, tr
 ## Failure modes to avoid
 - Asking questions the issue already answers.
 - Silently inventing product decisions. Either ask, or list it as an assumption.
-- Writing a spec here. Stop at *what* and *why*.
-- Approving your own work: the gate is always the user.
+- Designing the solution here. Stop at *what* and *why*; *how* is Stage 2.
+- Passing a story that rests on an unconfirmed product decision.

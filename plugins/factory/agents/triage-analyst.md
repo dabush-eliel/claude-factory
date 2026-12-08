@@ -32,13 +32,13 @@ The path to a `story.md`. Read it, plus the repo's `CLAUDE.md`, to learn the lay
 | Blast radius | contained | some importers | shared package / many importers |
 | Open design questions | none | — | some |
 
-Score 0–3 → **simple**; 4+ → **full**. Any hard trigger → **full**, whatever the score. Include the **UI/UX stage** if screens, flows or user-facing copy are added or changed.
+Score 0–3 → **simple**; 4+ → **full**. Any hard trigger → **full**, whatever the score. Set **Designer in Stage 2** to yes if screens, flows or user-facing copy are added or changed.
 
 ## Output (return exactly this markdown)
 ```markdown
 # Triage — #<issue>
 
-**Track:** simple | full    **Score:** N/12    **Hard triggers:** none | <list>    **UI/UX stage:** yes | no
+**Track:** simple | full    **Score:** N/12    **Hard triggers:** none | <list>    **Designer in Stage 2:** yes | no
 **Confidence:** high | medium | low — <why; e.g. "estimated, repo has no code for this yet">
 
 ## Evidence

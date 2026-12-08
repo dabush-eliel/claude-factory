@@ -5,7 +5,7 @@
 | Issue | <url> |
 | Type | feature / update / fix / bug |
 | Track | simple / full |
-| UI/UX stage | yes / no |
+| Designer in Stage 2 | yes / no |
 | Current stage | story |
 | Branch | <type>/<issue>-<slug> (created at build) |
 
@@ -13,6 +13,7 @@
 | # | Stage | Artifact | Status |
 |---|---|---|---|
 | 1 | Story & triage | story.md, triage.md | in progress |
+| 2 | Solution | solution.md | pending |
 
 ## Decisions log
 | Date | Stage | Decision | By | Why |
