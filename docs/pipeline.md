@@ -3,17 +3,17 @@
 Every work item is a **GitHub issue** in a consuming repo. Each stage is a **skill** (the procedure, run in the user's Claude session) that calls **agents** (the roles), writes an **artifact** to `work/<issue>-<slug>/`, and ends with a **gate**.
 
 ## Stages
-| # | Stage | What it settles | Artifact | Skill | Agents |
-|---|---|---|---|---|---|
-| 0 | Intake (signals) | New issues from production: errors, usage, feedback | GitHub issue with evidence | `intake` | `signal-analyst` |
-| 1 | Story & triage | The user's pain, goal, acceptance criteria; the track | `story.md`, `triage.md` | `story` | `triage-analyst` |
-| 2 | Solution | One agreed solution: UX/UI, approach, trade-offs, rough end-to-end estimate | `solution.md` | `solution` | `product-manager`, `designer`*, `architect` |
-| 3 | Tech design | Implementation detail: code, APIs, migrations, tests, compatibility, security, monitoring, rollout/rollback, infra, seed data | `design.md` | `tech-design` | `engineer` (domain-specific variants later) |
-| 4 | Design review | Design matches the requirements and the real system; better-fitting patterns | `design-review.md` | `design-review` | `design-reviewer` ×2 |
-| 5 | Task plan | Tasks and sub-tasks by file and conflict; which run in parallel | `tasks.md` | `task-plan` | `engineer` (the design's owner) |
-| 6 | Build | Code with tests, TDD first | code + `build-log.md` | `build` | `implementer` (smaller model) |
-| 7 | PR review | A detailed PR, reviewed | PR + `review.md` | `pr-review` | `code-reviewer` ×1, ×2 for large changes |
-| 8 | Deploy | Release through CI/CD | `release.md` | `deploy` | — (to design) |
+| # | Stage | What it settles | Artifact | Skill | Agents | Status |
+|---|---|---|---|---|---|---|
+| 0 | Intake (signals) | New issues from production: errors, usage, feedback | GitHub issue with evidence | `intake` | `signal-analyst` | ⏳ |
+| 1 | Story & triage | The user's pain, goal, acceptance criteria; the track | `story.md`, `triage.md` | `story` | `triage-analyst` | ✅ v0.2 |
+| 2 | Solution | One agreed solution: UX/UI, approach, trade-offs, rough end-to-end estimate | `solution.md` | `solution` | `product-manager`, `designer`*, `architect` | ✅ v0.2, awaiting a dry run |
+| 3 | Tech design | Implementation detail: code, APIs, migrations, tests, compatibility, security, monitoring, rollout/rollback, infra, seed data | `design.md` | `tech-design` | `engineer` (domain-specific variants later) | ⏳ |
+| 4 | Design review | Design matches the requirements and the real system; better-fitting patterns | `design-review.md` | `design-review` | `design-reviewer` ×2 | ⏳ |
+| 5 | Task plan | Tasks and sub-tasks by file and conflict; which run in parallel | `tasks.md` | `task-plan` | `engineer` (the design's owner) | ⏳ |
+| 6 | Build | Code with tests, TDD first | code + `build-log.md` | `build` | `implementer` (smaller model) | ⏳ |
+| 7 | PR review | A detailed PR, reviewed | PR + `review.md` | `pr-review` | `code-reviewer` ×1, ×2 for large changes | ⏳ |
+| 8 | Deploy | Release through CI/CD | `release.md` | `deploy` | — (to design) | ⏳ |
 
 \* `designer` joins only when the story adds or changes screens, flows or user-facing copy (Stage 1's UI flag).
 
@@ -24,9 +24,9 @@ Every work item is a **GitHub issue** in a consuming repo. Each stage is a **ski
 Triage picks the track as in v0.1. Its hard triggers still force the full track.
 
 ## How a stage runs
-- The stage skill runs the agents and passes drafts between them. Claude Code agents can't call other agents or talk to each other, so any back-and-forth ("PM proposes, architect pushes back") is a loop inside the skill.
+- The stage skill runs the agents and passes drafts between them, so any back-and-forth ("PM proposes, architect pushes back") is a loop inside the skill. The skill runs in the user's session, so it can talk to the user and holds the gate in one place.
 - Loops have a cap (3 rounds). If the agents still disagree, it escalates to the user with each side's position.
-- Reviewer and analyst agents are read-only. Only `implementer` writes code.
+- Reviewer and analyst agents can't write files. Agents that need production data use `disallowedTools: Write, Edit, NotebookEdit` instead of a `tools` list, so they inherit the session's data tools (MCP servers). Read-only access to those is enforced by the agent's instructions, the profile's read-only credentials and the session's permission prompts. Only `implementer` writes code.
 
 ## Gates: agents approve, the user is the exception
 Each gate is passed by the stage's agents. Before passing, the skill runs a **risk check** based on facts, not on a fixed list:
@@ -68,7 +68,7 @@ The PM's product dashboards (usage, behaviour, funnels) are also intake: finding
 ## Approaches considered
 | Question | Options | Picked | Why |
 |---|---|---|---|
-| Who orchestrates the roles | (a) stage skills calling agents; (b) one orchestrator agent; (c) hooks | (a) | Agents can't call agents, so (b) can't work. Hooks can't make judgments. |
+| Who orchestrates the roles | (a) stage skills calling agents; (b) one orchestrator agent; (c) hooks | (a) | The skill runs in the user's session, so it can ask them questions and owns the gate; a nested orchestrator agent can't talk to the user. Hooks can't make judgments. |
 | When the user steps in | (a) a fixed list of risky things; (b) a fact-based risk check | (b), user's choice | The same change is risky in a live product and harmless in a demo. |
 | Where escalations go | (a) a GitHub issue comment; (b) a review web page; (c) Slack/push | (a) now | Work already lives there, and the user can read it anywhere. (b) and (c) later. |
 | Where the factory runs | (a) the user's Claude session; (b) the cloud (GitHub Actions) | (a) now | Escalations are rare, so waiting for the laptop is fine. (b) is in the backlog. |

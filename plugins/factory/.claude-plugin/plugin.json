@@ -1,8 +1,15 @@
 {
   "name": "factory",
-  "version": "0.1.0",
-  "description": "Staged delivery pipeline for Claude Code: GitHub issue → story → spec → design → build → review → deploy, with a gate at every stage.",
-  "author": { "name": "Eliel" },
+  "version": "0.2.0",
+  "description": "Staged delivery pipeline: story, solution, tech design, design review, task plan, build, PR review, deploy — agents pass the gates and escalate risky changes to you.",
+  "author": {
+    "name": "Eliel"
+  },
   "license": "MIT",
-  "keywords": ["workflow", "sdlc", "agents", "quality"]
+  "keywords": [
+    "workflow",
+    "sdlc",
+    "agents",
+    "quality"
+  ]
 }

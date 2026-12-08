@@ -10,6 +10,8 @@ A Claude Code plugin marketplace. Its main plugin, `factory`, is a software fact
   - `agents/<name>.md` — roles (invoked as `factory:<name>`)
 - `docs/pipeline.md` — the pipeline map and status of each stage
 - `docs/stages/NN-<stage>.md` — design doc per stage (the *why*; skills/agents are the *how*)
+- `docs/superpowers/` — implementation plans
+- `scripts/check-plugin.sh` — checks every agent and skill against the authoring rules (`scripts/test-check-plugin.sh` tests the checker)
 
 ## Constraints of the plugin format
 - Plugins cannot ship rules or CLAUDE.md. Standing rules for consuming repos are templates in `skills/factory-setup/templates/rules/`, installed into the repo by `/factory:factory-setup`.
@@ -17,6 +19,6 @@ A Claude Code plugin marketplace. Its main plugin, `factory`, is a software fact
 
 ## Working on the factory
 - Stages are designed one at a time with the user: design doc first, then skill(s) and agent(s), then a dry run on a real issue.
-- Validate before committing: `claude plugin validate plugins/factory` and `claude plugin validate .`
+- Check, then validate, before committing: `scripts/check-plugin.sh plugins/factory`, then `claude plugin validate plugins/factory` and `claude plugin validate .`
 - Try it locally: `claude --plugin-dir ./plugins/factory` from a consuming repo.
 - Follow `.claude/rules/authoring-claude-assets.md` for every agent, skill and template.
