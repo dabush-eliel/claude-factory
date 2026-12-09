@@ -10,7 +10,7 @@ A Claude Code plugin marketplace. Its main plugin, `factory`, is a software fact
   - `agents/<name>.md` — roles (invoked as `factory:<name>`)
 - `docs/pipeline.md` — the pipeline map and status of each stage
 - `docs/stages/NN-<stage>.md` — design doc per stage (the *why*; skills/agents are the *how*)
-- `docs/superpowers/` — implementation plans
+- `docs/superpowers/` — implementation plans, only while they're being executed
 - `scripts/check-plugin.sh` — checks every agent and skill against the authoring rules (`scripts/test-check-plugin.sh` tests the checker); `scripts/test-contracts.sh` pins behaviour the checker can't see
 
 ## Constraints of the plugin format
@@ -22,3 +22,7 @@ A Claude Code plugin marketplace. Its main plugin, `factory`, is a software fact
 - Check, then validate, before committing: `scripts/check-plugin.sh plugins/factory` and `scripts/test-contracts.sh`, then `claude plugin validate plugins/factory` and `claude plugin validate .`
 - Try it locally: `claude --plugin-dir ./plugins/factory` from a consuming repo.
 - Follow `.claude/rules/authoring-claude-assets.md` for every agent, skill and template.
+
+## Keep only what's current
+- Delete a file once it's no longer needed: executed plans, handoffs, superseded designs, scratch notes. Git history keeps them.
+- When a decision changes, update the design doc in place rather than adding a new one next to it. An outdated plan or design must never sit beside the current one, where it can contradict the direction.
