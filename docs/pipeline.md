@@ -8,7 +8,7 @@ Every work item is a **GitHub issue** in a consuming repo. Each stage is a **ski
 | 0 | Intake (signals) | New issues from production: errors, usage, feedback | GitHub issue with evidence | `intake` | `signal-analyst` | ⏳ |
 | 1 | Story & triage | The user's pain, goal, acceptance criteria; the track | `story.md`, `triage.md` | `story` | `triage-analyst` | ✅ v0.2 |
 | 2 | Solution | One agreed solution: UX/UI, approach, trade-offs, rough end-to-end estimate | `solution.md` | `solution` | `product-manager`, `designer`*, `architect` | ✅ v0.2, awaiting a dry run |
-| 3 | Tech design | Implementation detail: code, APIs, migrations, tests, compatibility, security, monitoring, rollout/rollback, infra, seed data | `design.md` | `tech-design` | `engineer` (domain-specific variants later) | ⏳ |
+| 3 | Tech design | Implementation detail: code, APIs, migrations, tests, compatibility, security, monitoring, rollout/rollback, infra, seed data | `design.md` | `tech-design` | `engineer` (domain-specific variants later) | 📝 design written ([03-tech-design.md](stages/03-tech-design.md)), awaiting the user's approval |
 | 4 | Design review | Design matches the requirements and the real system; better-fitting patterns | `design-review.md` | `design-review` | `design-reviewer` ×2 | ⏳ |
 | 5 | Task plan | Tasks and sub-tasks by file and conflict; which run in parallel | `tasks.md` | `task-plan` | `engineer` (the design's owner) | ⏳ |
 | 6 | Build | Code with tests, TDD first | code + `build-log.md` | `build` | `implementer` (smaller model) | ⏳ |
@@ -78,6 +78,21 @@ The PM's product dashboards (usage, behaviour, funnels) are also intake: finding
 - New: Stage 0 intake, Stage 5 task plan, the product profile, and the fact-based risk check.
 - The human tech-approval gate is replaced by agent review plus escalation.
 - Stage 2 is renamed from "spec" to "solution". Stage 3 tech design is now the detailed spec.
+
+## Next
+1. The user approves `docs/stages/03-tech-design.md` (or asks for changes).
+2. Write the Stage 3 build plan in `docs/superpowers/plans/`, carry it out (Native, on `main`), then delete the plan.
+3. Design Stage 4 (design review) the same way.
+4. When the user is ready: the first dry run in `tutorials` — `/factory:factory-setup`, then `/factory:story` and `/factory:solution` on a real issue (`claude --plugin-dir ~/dev/ai-agents/claude-factory/plugins/factory`).
+
+## Known gaps (v0.2, deferred)
+- `scripts/check-plugin.sh`: a missing folder prints OK; misses YAML `[...]` tool lists, `NotebookEdit`/`MultiEdit` in `tools`, quotes and CRLF, `%20`, angle-bracket and titled links, and links inside code fences.
+- `solution/templates/escalation.md` says "everything else passed" in the disagreement case; the risk check has no "not run" value.
+- Stale wording: `story/SKILL.md` line 7, and `.claude/rules/authoring-claude-assets.md` (still requires `tools` and the old gate vocabulary).
+- `item.md`'s Stages table isn't set to in progress or waiting while Stage 2 runs.
+- No migration note for v0.1 items and labels.
+- The story gate doesn't point straight to `/factory:factory-setup` when the profile is missing.
+- The read-only note above names MCP tools but not Bash.
 
 ## Backlog
 - A cloud runner, so work continues while the laptop is closed.
