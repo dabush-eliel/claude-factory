@@ -49,4 +49,12 @@ has $E "## 15. Verified"
 has $E "installs packages"
 has $E "changes git state"
 
+D=skills/tech-design/templates/design.md
+# All 16 sections, in the spec's order.
+for h in "## 1. Summary" "## 2. Changes by file" "## 3. Interfaces" "## 4. Data" "## 5. Tests" "## 6. Compatibility" "## 7. Security" "## 8. Monitoring" "## 9. Rollout and rollback" "## 10. Infra and environments" "## 11. Seed and dev data" "## 12. UX and DX" "## 13. Decisions" "## 14. Open questions" "## 15. Verified" "## 16. Gate"; do has $D "$h"; done
+has $D "**Verdict:** draft | passed | changes needed"
+has $D "**Passed by:** agents (completeness)"
+# The risk check belongs to Stage 4.
+lacks $D "Risk check"
+
 [ "$fails" -eq 0 ] && echo PASS || exit 1
