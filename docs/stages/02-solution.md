@@ -26,6 +26,8 @@ The story says *what* and *why* from the user's side. The solution says *how*, a
 4. **Risk check**, as in the pipeline doc. It covers user-visible changes, data the solution touches, and compatibility with existing users.
 5. **Gate.** The skill writes `solution.md` and passes it, or posts the needs-you comment and waits.
 
+**Sent back by Stage 3.** If the engineer finds the solution can't be built as agreed, Stage 3 records a `conflict:` row in the Decisions log and sets the item back to `solution`. Stage 2 then redoes the solution from step 1 with the conflict as extra input, and runs the risk check again. This happens once per item: if Stage 3 sends the same item back a second time, Stage 2 escalates to the user with the engineer's and the architect's positions.
+
 ## Light version (simple track)
 `product-manager` and `architect` in one pass, with `designer` only if the UI flag is set. One option, a one-line estimate, then the risk check.
 

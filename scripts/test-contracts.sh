@@ -23,6 +23,11 @@ step $S 1 > /tmp/step1.$$
 has /tmp/step1.$$ "placeholder"
 # The story gate is read from story.md, which has one.
 has /tmp/step1.$$ "Verdict: passed"
+# A solution sent back by Stage 3 is redone once; the second time goes to the user.
+has /tmp/step1.$$ "conflict:"
+has /tmp/step1.$$ "go to step 4"
+has /tmp/step1.$$ "second"
+has /tmp/step1.$$ "needs-you"
 lacks skills/story/SKILL.md "Gate sections of \`story.md\` and \`item.md\`"
 rm -f /tmp/step[128].$$
 

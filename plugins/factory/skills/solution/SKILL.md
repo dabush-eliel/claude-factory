@@ -17,6 +17,9 @@ Turn `story.md` into `solution.md`: one solution that the product manager, desig
 - Find `work/<N>-*/`. If it doesn't exist, stop: Stage 1 hasn't run (`/factory:story <N>`).
 - The story gate has passed when `story.md`'s Gate section says `Verdict: passed` and `item.md`'s **Current stage** is `solution` or later. If not, stop and say so. If **Current stage** is past `solution`, ask whether to redo Stage 2.
 - Read `.claude/factory/profile.md`. If it's missing, or **Stage** is still a placeholder (anything other than `prototype`, `beta` or `live`), stop and tell the user to run `/factory:factory-setup`. Never guess the product stage or whether there are production users.
+- **Sent back by Stage 3.** When **Current stage** is `solution` and the last Decisions log row has Stage `design` and a Decision starting `conflict:`, the engineer found that the solution can't be built as agreed. Count the `design` rows whose Decision starts `conflict:`:
+  - **One:** set `solution.md`'s Gate to `Verdict: changes needed`, then go to step 4, giving the proposers and the architect the conflict (the row, and the conflict sections of `design.md`) as extra input. The rounds start again at 1, and the risk check runs again in step 7.
+  - **A second one:** don't redo the solution again. Escalate (step 8, needs-you) using [templates/escalation.md](templates/escalation.md), replacing the table with the engineer's position (from `design.md`), the architect's (from `solution.md` sections 5 and 6), and one question for the user.
 
 ### 2. Resume after an escalation
 ```bash
