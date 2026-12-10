@@ -38,7 +38,7 @@ Turn `solution.md` into `design.md`: a design exact enough that a smaller model 
 ### 3. Check completeness
 Check the draft against the quality checklist below. For "every change path exists", test each path (`test -e <path>`).
 - Nothing missing: go to step 5.
-- Something missing, and fewer than 3 rounds done: run `factory:engineer` in mode `revise`, with the same paths, the path to the draft, and the list of gaps. Compare the working tree as in step 2. Write the answer over the draft, add 1 to **Rounds**, and check again.
+- Something missing, and fewer than 3 rounds done: run `factory:engineer` in mode `revise`, with the same paths, the path to the draft, and the list of gaps. Record the working tree before the run and compare it after, as in step 2. If the engineer returns a Conflict document, go to step 4. Otherwise write the answer over the draft, add 1 to **Rounds**, and check again.
 - Something still missing after 3 rounds: move each remaining gap into section 14 (Open questions) for the Stage 4 reviewers. Mark it **blocking** when it is a data change without an undo or a backup, so Stage 4 can't pass with it open. Then go to step 5.
 
 ### 4. Conflict with the solution

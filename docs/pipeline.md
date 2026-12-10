@@ -8,7 +8,7 @@ Every work item is a **GitHub issue** in a consuming repo. Each stage is a **ski
 | 0 | Intake (signals) | New issues from production: errors, usage, feedback | GitHub issue with evidence | `intake` | `signal-analyst` | ⏳ |
 | 1 | Story & triage | The user's pain, goal, acceptance criteria; the track | `story.md`, `triage.md` | `story` | `triage-analyst` | ✅ v0.2 |
 | 2 | Solution | One agreed solution: UX/UI, approach, trade-offs, rough end-to-end estimate | `solution.md` | `solution` | `product-manager`, `designer`*, `architect` | ✅ v0.2, awaiting a dry run |
-| 3 | Tech design | Implementation detail: code, APIs, migrations, tests, compatibility, security, monitoring, rollout/rollback, infra, seed data | `design.md` | `tech-design` | `engineer` (domain-specific variants later) | 📝 design approved with changes ([03-tech-design.md](stages/03-tech-design.md)), to build |
+| 3 | Tech design | Implementation detail: code, APIs, migrations, tests, compatibility, security, monitoring, rollout/rollback, infra, seed data | `design.md` | `tech-design` | `engineer` (domain-specific variants later) | ✅ v0.3, awaiting a dry run |
 | 4 | Design review | Design matches the requirements and the real system; better-fitting patterns | `design-review.md` | `design-review` | `design-reviewer` ×2 | ⏳ |
 | 5 | Task plan | Tasks and sub-tasks by file and conflict; which run in parallel | `tasks.md` | `task-plan` | `engineer` (the design's owner) | ⏳ |
 | 6 | Build | Code with tests, TDD first | code + `build-log.md` | `build` | `implementer` (smaller model) | ⏳ |
@@ -80,9 +80,8 @@ The PM's product dashboards (usage, behaviour, funnels) are also intake: finding
 - Stage 2 is renamed from "spec" to "solution". Stage 3 tech design is now the detailed spec.
 
 ## Next
-1. Write the Stage 3 build plan in `docs/superpowers/plans/`, carry it out (Native, on `main`), then delete the plan.
-2. Design Stage 4 (design review) the same way. Until it's built, a full-track item stops at `design-review`.
-3. Deferred by the user (2026-12-09): the first dry run in `tutorials` (`~/dev/tutorials`) — `/factory:factory-setup`, then `/factory:story` and `/factory:solution` on a real issue (`claude --plugin-dir ~/dev/ai-agents/claude-factory/plugins/factory`). The repo has no issues yet, so one has to be written first.
+1. Design Stage 4 (design review): design doc first, then a build plan in `docs/superpowers/plans/`, carried out (Native, on `main`) and deleted. Until it's built, a full-track item stops at `design-review`.
+2. Deferred by the user (2026-12-09): the first dry run in `tutorials` (`~/dev/tutorials`) — `/factory:factory-setup`, then `/factory:story`, `/factory:solution` and `/factory:tech-design` on a real issue (`claude --plugin-dir ~/dev/ai-agents/claude-factory/plugins/factory`). The repo has no issues yet, so one has to be written first.
 
 ## Known gaps (v0.2, deferred)
 - `scripts/check-plugin.sh`: a missing folder prints OK; misses YAML `[...]` tool lists, `NotebookEdit`/`MultiEdit` in `tools`, quotes and CRLF, `%20`, angle-bracket and titled links, and links inside code fences.

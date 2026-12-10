@@ -1,6 +1,6 @@
 {
   "name": "factory",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Staged delivery pipeline: story, solution, tech design, design review, task plan, build, PR review, deploy — agents pass the gates and escalate risky changes to you.",
   "author": {
     "name": "Eliel"
