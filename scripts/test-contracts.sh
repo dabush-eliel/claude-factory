@@ -35,4 +35,18 @@ has $R "placeholder"
 lacks $R "a change to what current users see or do in a beta or live product"
 has $R "that the issue didn't ask for"
 
+E=agents/engineer.md
+# Inherits data tools; can't write files; runs on the session's model.
+has $E "disallowedTools: Write, Edit, NotebookEdit"
+lacks $E "model:"
+# Two outputs: a design, or a conflict with the solution.
+has $E "# Design — #<issue>"
+has $E "# Conflict — #<issue>"
+# Claims it couldn't check are marked, and every command it ran is listed.
+has $E "unverified"
+has $E "## 15. Verified"
+# Commands that are never run.
+has $E "installs packages"
+has $E "changes git state"
+
 [ "$fails" -eq 0 ] && echo PASS || exit 1
