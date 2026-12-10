@@ -14,6 +14,7 @@
 |---|---|---|---|
 | 1 | Story & triage | story.md, triage.md | in progress |
 | 2 | Solution | solution.md | pending |
+| 3 | Tech design | design.md | pending |
 
 ## Decisions log
 | Date | Stage | Decision | By | Why |

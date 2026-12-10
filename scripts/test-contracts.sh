@@ -57,4 +57,36 @@ has $D "**Passed by:** agents (completeness)"
 # The risk check belongs to Stage 4.
 lacks $D "Risk check"
 
+T=skills/tech-design/SKILL.md
+step $T 1 > /tmp/t1.$$; step $T 2 > /tmp/t2.$$; step $T 3 > /tmp/t3.$$; step $T 4 > /tmp/t4.$$; step $T 5 > /tmp/t5.$$
+# Load: the solution gate, the profile, and the simple track.
+has /tmp/t1.$$ "Verdict: passed"
+has /tmp/t1.$$ "placeholder"
+has /tmp/t1.$$ "Stage 3 is skipped"
+# An interrupted run continues from its draft.
+has /tmp/t1.$$ "Verdict: draft"
+has /tmp/t1.$$ "go to step 3"
+# The no-tracked-changes rule is checked by comparing, not by demanding a clean tree.
+has /tmp/t2.$$ "git status --porcelain"
+has /tmp/t2.$$ "before"
+lacks /tmp/t2.$$ "must be clean"
+has /tmp/t2.$$ "never discards"
+# Completeness loop: capped, and passes the draft by path.
+has /tmp/t3.$$ "3 rounds"
+has /tmp/t3.$$ "path to the draft"
+has /tmp/t3.$$ "blocking"
+# A conflict in any round goes back to Stage 2 without asking the user.
+has /tmp/t4.$$ "in any round"
+has /tmp/t4.$$ "conflict:"
+has /tmp/t4.$$ "--remove-label stage:design --add-label stage:solution"
+has /tmp/t4.$$ "Verdict: changes needed"
+lacks /tmp/t4.$$ "factory:needs-you"
+# Hand-off, including items that have no Stage 3 row.
+has /tmp/t5.$$ "--remove-label stage:design --add-label stage:design-review"
+has /tmp/t5.$$ "if it's missing"
+# Stage 3 never escalates and never runs the risk check.
+lacks $T "factory:risk-checker"
+rm -f /tmp/t[1-5].$$
+has skills/story/templates/item.md "| 3 | Tech design | design.md | pending |"
+
 [ "$fails" -eq 0 ] && echo PASS || exit 1
